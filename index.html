@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LabMind · Research Knowledge Survey</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --navy: #0D1B2A;
+    --teal: #0A7EA4;
+    --mint: #17C3B2;
+    --ice: #D9F0F7;
+    --white: #FFFFFF;
+    --off: #F4F8FB;
+    --slate: #4A6080;
+    --muted: #7A8FA6;
+    --border: #D0E4EF;
+    --success: #10B981;
+    --warn: #F59E0B;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    color: var(--navy);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Background texture ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(10,126,164,0.25) 0%, transparent 55%),
+      radial-gradient(ellipse at 80% 80%, rgba(23,195,178,0.15) 0%, transparent 50%),
+      var(--navy);
+    z-index: 0;
+  }
+
+  /* ── Hero header ── */
+  .hero {
+    position: relative; z-index: 1;
+    padding: 56px 24px 48px;
+    text-align: center;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(23,195,178,0.15);
+    border: 1px solid rgba(23,195,178,0.35);
+    color: var(--mint);
+    font-size: 11px; font-weight: 600; letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 16px; border-radius: 100px;
+    margin-bottom: 28px;
+  }
+  .hero-badge::before { content: '◉'; font-size: 9px; }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(36px, 6vw, 58px);
+    color: var(--white);
+    line-height: 1.08;
+    margin-bottom: 18px;
+  }
+  .hero h1 em { color: var(--mint); font-style: italic; }
+  .hero p {
+    font-size: 17px; color: rgba(217,240,247,0.7);
+    line-height: 1.7; max-width: 560px; margin: 0 auto 32px;
+  }
+  .hero-meta {
+    display: flex; justify-content: center; gap: 28px; flex-wrap: wrap;
+    font-size: 13px; color: var(--muted);
+  }
+  .hero-meta span { display: flex; align-items: center; gap: 6px; }
+  .hero-meta span::before { content: attr(data-icon); font-size: 15px; }
+
+  /* ── Progress bar ── */
+  .progress-wrap {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(13,27,42,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding: 12px 24px;
+  }
+  .progress-inner {
+    max-width: 760px; margin: 0 auto;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .progress-track {
+    flex: 1; height: 4px;
+    background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--teal), var(--mint));
+    border-radius: 4px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+  .progress-label { font-size: 12px; color: var(--muted); white-space: nowrap; min-width: 60px; text-align: right; }
+  .section-dots { display: flex; gap: 6px; }
+  .sdot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    transition: background 0.3s;
+  }
+  .sdot.done { background: var(--mint); }
+  .sdot.active { background: var(--teal); transform: scale(1.3); }
+
+  /* ── Main card ── */
+  .card-wrap {
+    position: relative; z-index: 1;
+    max-width: 760px; margin: 0 auto;
+    padding: 0 16px 60px;
+  }
+
+  .section-card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 40px 44px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 32px rgba(0,0,0,0.3);
+    display: none;
+    animation: fadeUp 0.4s ease both;
+  }
+  .section-card.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-header {
+    display: flex; align-items: flex-start; gap: 16px;
+    margin-bottom: 32px; padding-bottom: 24px;
+    border-bottom: 2px solid var(--off);
+  }
+  .section-icon {
+    width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+  .section-icon.navy  { background: var(--navy); }
+  .section-icon.teal  { background: var(--teal); }
+  .section-icon.mint  { background: rgba(23,195,178,0.12); }
+  .section-num { font-size: 11px; font-weight: 600; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+  .section-title { font-family: 'DM Serif Display', serif; font-size: 26px; color: var(--navy); line-height: 1.2; }
+  .section-sub { font-size: 14px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+
+  /* ── Question ── */
+  .q { margin-bottom: 28px; }
+  .q-label {
+    font-size: 15px; font-weight: 500; color: var(--navy);
+    margin-bottom: 12px; line-height: 1.5;
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .q-label .req { color: var(--teal); font-size: 18px; line-height: 1; margin-top: -1px; }
+  .q-sub { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+
+  /* Radio / Checkbox pills */
+  .pill-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 16px; border-radius: 100px;
+    border: 1.5px solid var(--border);
+    cursor: pointer; font-size: 14px; color: var(--slate);
+    transition: all 0.18s;
+    user-select: none;
+  }
+  .pill:hover { border-color: var(--teal); color: var(--teal); background: rgba(10,126,164,0.04); }
+  .pill input { display: none; }
+  .pill.selected { border-color: var(--teal); background: rgba(10,126,164,0.08); color: var(--teal); font-weight: 500; }
+  .pill.selected::before { content: '✓ '; font-weight: 700; }
+
+  /* Scale row */
+  .scale-wrap { display: flex; flex-direction: column; gap: 8px; }
+  .scale-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); padding: 0 4px; }
+  .scale-row { display: flex; gap: 8px; }
+  .scale-btn {
+    flex: 1; padding: 10px 4px; border: 1.5px solid var(--border);
+    border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 500;
+    color: var(--slate); background: var(--white);
+    transition: all 0.15s; text-align: center;
+  }
+  .scale-btn:hover { border-color: var(--teal); color: var(--teal); }
+  .scale-btn.selected { border-color: var(--teal); background: var(--teal); color: var(--white); }
+
+  /* Select */
+  select {
+    width: 100%; padding: 12px 16px; border: 1.5px solid var(--border);
+    border-radius: 12px; font-family: 'DM Sans', sans-serif; font-size: 14px;
+    color: var(--navy); background: var(--white); appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234A6080' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center;
+    padding-right: 40px; cursor: pointer;
+    transition: border-color 0.18s;
+  }
+  select:focus { outline: none; border-color: var(--teal); }
+
+  /* Textarea */
+  textarea {
+    width: 100%; padding: 14px 16px; border: 1.5px solid var(--border);
+    border-radius: 12px; font-family: 'DM Sans', sans-serif; font-size: 14px;
+    color: var(--navy); resize: vertical; min-height: 100px;
+    transition: border-color 0.18s; line-height: 1.6;
+  }
+  textarea:focus { outline: none; border-color: var(--teal); }
+  textarea::placeholder { color: var(--muted); }
+
+  /* Slider */
+  .slider-wrap { padding: 8px 0; }
+  .slider-track {
+    display: flex; align-items: center; gap: 14px;
+  }
+  input[type=range] {
+    flex: 1; -webkit-appearance: none;
+    height: 6px; background: var(--off); border-radius: 6px;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 22px; height: 22px;
+    background: var(--teal); border-radius: 50%; border: 3px solid white;
+    box-shadow: 0 2px 8px rgba(10,126,164,0.4);
+    cursor: pointer;
+  }
+  .slider-val {
+    font-size: 16px; font-weight: 600; color: var(--teal);
+    min-width: 80px; text-align: right;
+  }
+
+  /* Budget card highlight */
+  .budget-hint {
+    background: rgba(10,126,164,0.06);
+    border: 1px solid rgba(10,126,164,0.2);
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 13px; color: var(--slate);
+    margin-top: 10px;
+  }
+  .budget-hint strong { color: var(--teal); }
+
+  /* Nav buttons */
+  .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 36px; gap: 12px; }
+  .btn {
+    padding: 13px 28px; border-radius: 100px; font-family: 'DM Sans', sans-serif;
+    font-size: 15px; font-weight: 600; cursor: pointer; border: none;
+    transition: all 0.2s;
+  }
+  .btn-back { background: var(--off); color: var(--slate); }
+  .btn-back:hover { background: var(--border); }
+  .btn-next {
+    background: var(--navy); color: var(--white);
+    padding-right: 22px; display: flex; align-items: center; gap: 8px;
+  }
+  .btn-next:hover { background: var(--teal); transform: translateY(-1px); }
+  .btn-next::after { content: '→'; font-size: 17px; }
+  .btn-submit {
+    background: linear-gradient(135deg, var(--teal), var(--mint));
+    color: var(--white); flex: 1; font-size: 16px; padding: 15px;
+    border-radius: 14px;
+  }
+  .btn-submit:hover { opacity: 0.92; transform: translateY(-1px); }
+  .btn-skip { font-size: 13px; color: var(--muted); background: none; border: none; cursor: pointer; }
+  .btn-skip:hover { color: var(--slate); }
+
+  /* ── Thank you screen ── */
+  .thankyou {
+    display: none; text-align: center;
+    padding: 60px 40px; background: var(--white);
+    border-radius: 20px;
+    box-shadow: 0 4px 32px rgba(0,0,0,0.3);
+  }
+  .thankyou.active { display: block; animation: fadeUp 0.5s ease; }
+  .ty-icon { font-size: 64px; margin-bottom: 20px; }
+  .ty-title { font-family: 'DM Serif Display', serif; font-size: 36px; color: var(--navy); margin-bottom: 14px; }
+  .ty-sub { font-size: 16px; color: var(--muted); line-height: 1.7; max-width: 480px; margin: 0 auto 32px; }
+  .ty-next {
+    background: var(--off); border-radius: 16px; padding: 24px;
+    text-align: left; max-width: 440px; margin: 0 auto;
+  }
+  .ty-next h4 { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px; }
+  .ty-next ul { list-style: none; }
+  .ty-next li { font-size: 14px; color: var(--slate); padding: 6px 0; display: flex; gap: 10px; }
+  .ty-next li::before { content: '→'; color: var(--teal); font-weight: 700; }
+
+  /* ── Copy link box ── */
+  .copy-box {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--navy); border-radius: 10px; padding: 10px 14px;
+    margin-top: 28px; max-width: 440px; margin-left: auto; margin-right: auto;
+  }
+  .copy-url { flex: 1; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .copy-btn {
+    background: var(--teal); color: white; border: none; border-radius: 7px;
+    padding: 6px 14px; font-size: 12px; font-weight: 600; cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* Validation */
+  .err { font-size: 12px; color: #EF4444; margin-top: 6px; display: none; }
+  .q.invalid .err { display: block; }
+  .q.invalid .pill, .q.invalid select, .q.invalid textarea { border-color: #EF4444; }
+
+  /* Info box */
+  .info-box {
+    background: rgba(23,195,178,0.07);
+    border-left: 3px solid var(--mint);
+    border-radius: 0 10px 10px 0;
+    padding: 14px 18px;
+    font-size: 13px; color: var(--slate); line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 600px) {
+    .section-card { padding: 28px 22px; }
+    .hero { padding: 40px 16px 32px; }
+    .nav { flex-wrap: wrap; }
+    .btn-next { width: 100%; justify-content: center; }
+    .btn-back { width: 100%; order: 2; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-badge">Customer Discovery Survey</div>
+  <h1>Does your lab's knowledge<br><em>survive</em> when people leave?</h1>
+  <p>We're building a platform to help research labs preserve, organise and share their institutional knowledge using AI. Your honest answers shape what we build.</p>
+  <div class="hero-meta">
+    <span data-icon="⏱">~5 minutes</span>
+    <span data-icon="🔒">Anonymous by default</span>
+    <span data-icon="🎯">12 questions</span>
+  </div>
+</div>
+
+<!-- Progress -->
+<div class="progress-wrap">
+  <div class="progress-inner">
+    <div class="section-dots" id="dots"></div>
+    <div class="progress-track"><div class="progress-fill" id="fill" style="width:0%"></div></div>
+    <div class="progress-label" id="prog-label">0 / 5</div>
+  </div>
+</div>
+
+<!-- Cards -->
+<div class="card-wrap">
+
+  <!-- ─ Section 1: About You ─ -->
+  <div class="section-card active" id="sec-1">
+    <div class="section-header">
+      <div class="section-icon navy" style="color:white;font-size:20px;display:flex;align-items:center;justify-content:center;">👤</div>
+      <div>
+        <div class="section-num">Section 1 of 5</div>
+        <div class="section-title">About You</div>
+        <div class="section-sub">Quick context so we understand your perspective.</div>
+      </div>
+    </div>
+
+    <div class="q" id="q-role">
+      <div class="q-label"><span class="req">*</span> What best describes your role?</div>
+      <div class="pill-group">
+        <label class="pill"><input type="radio" name="role" value="Undergraduate student"> Undergraduate student</label>
+        <label class="pill"><input type="radio" name="role" value="Masters / PhD student"> Masters / PhD student</label>
+        <label class="pill"><input type="radio" name="role" value="Postdoctoral researcher"> Postdoctoral researcher</label>
+        <label class="pill"><input type="radio" name="role" value="Academic professor / PI"> Academic professor / PI</label>
+        <label class="pill"><input type="radio" name="role" value="Lab / research manager"> Lab / research manager</label>
+        <label class="pill"><input type="radio" name="role" value="Industry R&D researcher"> Industry R&amp;D researcher</label>
+        <label class="pill"><input type="radio" name="role" value="Other"> Other</label>
+      </div>
+      <div class="err">Please select your role.</div>
+    </div>
+
+    <div class="q" id="q-field">
+      <div class="q-label"><span class="req">*</span> What field do you work in?</div>
+      <select id="field">
+        <option value="">— Select your field —</option>
+        <option>Physics / Astrophysics</option>
+        <option>Chemistry / Materials Science</option>
+        <option>Biology / Life Sciences</option>
+        <option>Biomedical / Medical Research</option>
+        <option>Engineering (Mechanical / Electrical / Civil)</option>
+        <option>Computer Science / AI / Data Science</option>
+        <option>Environmental / Earth Sciences</option>
+        <option>Social Sciences / Humanities</option>
+        <option>Interdisciplinary / Multiple</option>
+        <option>Industry (non-academic)</option>
+        <option>Other</option>
+      </select>
+      <div class="err">Please select your field.</div>
+    </div>
+
+    <div class="q" id="q-labsize">
+      <div class="q-label">How many people are in your lab / research group?</div>
+      <div class="pill-group">
+        <label class="pill"><input type="radio" name="labsize" value="1–5"> 1–5</label>
+        <label class="pill"><input type="radio" name="labsize" value="6–15"> 6–15</label>
+        <label class="pill"><input type="radio" name="labsize" value="16–30"> 16–30</label>
+        <label class="pill"><input type="radio" name="labsize" value="30+"> 30+</label>
+        <label class="pill"><input type="radio" name="labsize" value="I work in industry"> Industry team</label>
+      </div>
+      <div class="err">Please select an option.</div>
+    </div>
+
+    <div class="nav">
+      <span></span>
+      <button class="btn btn-next" onclick="nextSection(1)">Next</button>
+    </div>
+  </div>
+
+  <!-- ─ Section 2: The Problem ─ -->
+  <div class="section-card" id="sec-2">
+    <div class="section-header">
+      <div class="section-icon teal" style="color:white;font-size:20px;display:flex;align-items:center;justify-content:center;">🔍</div>
+      <div>
+        <div class="section-num">Section 2 of 5</div>
+        <div class="section-title">The Knowledge Problem</div>
+        <div class="section-sub">We want to understand if this pain point is real for you.</div>
+      </div>
+    </div>
+
+    <div class="info-box">
+      Every year, researchers leave labs taking years of undocumented knowledge with them — setups, protocols, lessons learned, failure modes. We want to know if <strong>this is actually a problem</strong> for you.
+    </div>
+
+    <div class="q" id="q-loss">
+      <div class="q-label"><span class="req">*</span> Have you personally experienced knowledge loss when someone left your lab?</div>
+      <div class="pill-group">
+        <label class="pill"><input type="radio" name="loss" value="Yes, significantly"> Yes, significantly — it set us back</label>
+        <label class="pill"><input type="radio" name="loss" value="Yes, somewhat"> Yes, somewhat — it was inconvenient</label>
+        <label class="pill"><input type="radio" name="loss" value="No, not really"> Not really</label>
+        <label class="pill"><input type="radio" name="loss" value="I'm new / haven't experienced"> I'm new / haven't experienced this yet</label>
+      </div>
+      <div class="err">Please select an option.</div>
+    </div>
+
+    <div class="q" id="q-onboard">
+      <div class="q-label"><span class="req">*</span> How long does it typically take a new member to become productive in your lab?</div>
+      <div class="pill-group">
+        <label class="pill"><input type="radio" name="onboard" value="Less than 1 month"> &lt; 1 month</label>
+        <label class="pill"><input type="radio" name="onboard" value="1–3 months"> 1–3 months</label>
+        <label class="pill"><input type="radio" name="onboard" value="3–6 months"> 3–6 months</label>
+        <label class="pill"><input type="radio" name="onboard" value="6–12 months"> 6–12 months</label>
+        <label class="pill"><input type="radio" name="onboard" value="More than a year"> More than a year</label>
+      </div>
+      <div class="err">Please select an option.</div>
+    </div>
+
+    <div class="q" id="q-current">
+      <div class="q-label"><span class="req">*</span> How does your lab currently document its knowledge? <span style="font-weight:400;color:var(--muted)">(select all that apply)</span></div>
+      <div class="pill-group" id="current-methods">
+        <label class="pill"><input type="checkbox" name="current" value="Lab notebooks (paper)"> Lab notebooks (paper)</label>
+        <label class="pill"><input type="checkbox" name="current" value="Shared Google Drive / Dropbox"> Google Drive / Dropbox</label>
+        <label class="pill"><input type="checkbox" name="current" value="Internal wiki / Notion / Confluence"> Wiki / Notion</label>
+        <label class="pill"><input type="checkbox" name="current" value="Email / Slack threads"> Email / Slack threads</label>
+        <label class="pill"><input type="checkbox" name="current" value="One-on-one handover meetings"> Handover meetings</label>
+        <label class="pill"><input type="checkbox" name="current" value="Published papers only"> Published papers only</label>
+        <label class="pill"><input type="checkbox" name="current" value="We don't document it"> We don't really document it</label>
+      </div>
+      <div class="err">Please select at least one option.</div>
+    </div>
+
+    <div class="q" id="q-frustration">
+      <div class="q-label"><span class="req">*</span> How frustrated are you with your current knowledge management situation?</div>
+      <div class="scale-wrap">
+        <div class="scale-labels"><span>Not frustrated at all</span><span>Extremely frustrated</span></div>
+        <div class="scale-row" id="scale-frustration">
+          <button class="scale-btn" onclick="setScale('frustration',1)">1</button>
+          <button class="scale-btn" onclick="setScale('frustration',2)">2</button>
+          <button class="scale-btn" onclick="setScale('frustration',3)">3</button>
+          <button class="scale-btn" onclick="setScale('frustration',4)">4</button>
+          <button class="scale-btn" onclick="setScale('frustration',5)">5</button>
+          <button class="scale-btn" onclick="setScale('frustration',6)">6</button>
+          <button class="scale-btn" onclick="setScale('frustration',7)">7</button>
+        </div>
+      </div>
+      <div class="err">Please rate your frustration level.</div>
+    </div>
+
+    <div class="nav">
+      <button class="btn btn-back" onclick="prevSection(2)">Back</button>
+      <button class="btn btn-next" onclick="nextSection(2)">Next</button>
+    </div>
+  </div>
+
+  <!-- ─ Section 3: The Solution ─ -->
+  <div class="section-card" id="sec-3">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(23,195,178,0.12);font-size:22px;display:flex;align-items:center;justify-content:center;">💡</div>
+      <div>
+        <div class="section-num">Section 3 of 5</div>
+        <div class="section-title">Reaction to the Solution</div>
+        <div class="section-sub">We'll describe what we're building. Be brutally honest.</div>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <strong>LabMind</strong> is a platform where your lab builds a living knowledge base over time. Researchers upload <em>anything</em> — voice notes, photos, setup diagrams, presentations, PDFs — in whatever way is easiest. AI automatically organises, tags and connects everything. The interface then adapts to serve the right depth of information to whoever is looking — undergraduate, PhD student, or professor. Content gets peer-reviewed by lab members before it becomes official knowledge.
+    </div>
+
+    <div class="q" id="q-appeal">
+      <div class="q-label"><span class="req">*</span> How appealing does this concept sound to you?</div>
+      <div class="scale-wrap">
+        <div class="scale-labels"><span>Not at all appealing</span><span>Extremely appealing</span></div>
+        <div class="scale-row" id="scale-appeal">
+          <button class="scale-btn" onclick="setScale('appeal',1)">1</button>
+          <button class="scale-btn" onclick="setScale('appeal',2)">2</button>
+          <button class="scale-btn" onclick="setScale('appeal',3)">3</button>
+          <button class="scale-btn" onclick="setScale('appeal',4)">4</button>
+          <button class="scale-btn" onclick="setScale('appeal',5)">5</button>
+          <button class="scale-btn" onclick="setScale('appeal',6)">6</button>
+          <button class="scale-btn" onclick="setScale('appeal',7)">7</button>
+        </div>
+      </div>
+      <div class="err">Please rate the appeal.</div>
+    </div>
+
+    <div class="q" id="q-valuable">
+      <div class="q-label"><span class="req">*</span> Which features would be most valuable to you? <span style="font-weight:400;color:var(--muted)">(pick up to 3)</span></div>
+      <div class="pill-group" id="valuable-features">
+        <label class="pill"><input type="checkbox" name="valuable" value="AI auto-organisation of uploads"> AI auto-organisation of uploads</label>
+        <label class="pill"><input type="checkbox" name="valuable" value="Adaptive depth for different users"> Adaptive depth (student vs professor)</label>
+        <label class="pill"><input type="checkbox" name="valuable" value="Peer-reviewed content validation"> Peer-review validation</label>
+        <label class="pill"><input type="checkbox" name="valuable" value="Fast onboarding for new members"> Fast onboarding for new members</label>
+        <label class="pill"><input type="checkbox" name="valuable" value="Searchable lab-specific knowledge"> Searchable lab knowledge</label>
+        <label class="pill"><input type="checkbox" name="valuable" value="Works with any input type (photo, audio, PDF)"> Any input type (photo, audio, PDF)</label>
+        <label class="pill"><input type="checkbox" name="valuable" value="Privacy / access controls"> Privacy &amp; access controls</label>
+      </div>
+      <div class="err">Please select at least one feature.</div>
+    </div>
+
+    <div class="q" id="q-barrier">
+      <div class="q-label"><span class="req">*</span> What is your biggest concern about using a platform like this?</div>
+      <div class="pill-group">
+        <label class="pill"><input type="radio" name="barrier" value="Data privacy and IP protection"> Data privacy / IP protection</label>
+        <label class="pill"><input type="radio" name="barrier" value="Too much effort to maintain"> Too much effort to maintain</label>
+        <label class="pill"><input type="radio" name="barrier" value="AI accuracy and reliability"> AI accuracy / reliability</label>
+        <label class="pill"><input type="radio" name="barrier" value="Getting everyone in the lab to use it"> Getting everyone to use it</label>
+        <label class="pill"><input type="radio" name="barrier" value="Cost"> Cost</label>
+        <label class="pill"><input type="radio" name="barrier" value="I don't see a problem to solve"> I don't see a problem to solve</label>
+        <label class="pill"><input type="radio" name="barrier" value="Other"> Other</label>
+      </div>
+      <div class="err">Please select your main concern.</div>
+    </div>
+
+    <div class="nav">
+      <button class="btn btn-back" onclick="prevSection(3)">Back</button>
+      <button class="btn btn-next" onclick="nextSection(3)">Next</button>
+    </div>
+  </div>
+
+  <!-- ─ Section 4: Willingness to Pay ─ -->
+  <div class="section-card" id="sec-4">
+    <div class="section-header">
+      <div class="section-icon navy" style="color:#17C3B2;font-size:20px;display:flex;align-items:center;justify-content:center;">💰</div>
+      <div>
+        <div class="section-num">Section 4 of 5</div>
+        <div class="section-title">The Money Question</div>
+        <div class="section-sub">Be as honest as you can — this directly shapes how we build the business.</div>
+      </div>
+    </div>
+
+    <div class="q" id="q-budget-exist">
+      <div class="q-label"><span class="req">*</span> Does your lab / institution currently spend money on knowledge or documentation tools?</div>
+      <div class="pill-group">
+        <label class="pill"><input type="radio" name="budget_exist" value="Yes, dedicated budget"> Yes — there's a dedicated budget for this</label>
+        <label class="pill"><input type="radio" name="budget_exist" value="Yes, part of general software budget"> Yes — part of general software budget</label>
+        <label class="pill"><input type="radio" name="budget_exist" value="No, we use free tools only"> No — we use free tools only</label>
+        <label class="pill"><input type="radio" name="budget_exist" value="I don't know"> I don't know</label>
+      </div>
+      <div class="err">Please select an option.</div>
+    </div>
+
+    <div class="q" id="q-wtp">
+      <div class="q-label"><span class="req">*</span> If LabMind genuinely solved this problem, how much would your lab be willing to pay <strong>per year</strong>?</div>
+      <div class="q-sub">Think about what it costs to re-train one person from scratch, or the time lost when an expert leaves.</div>
+      <div class="pill-group">
+        <label class="pill"><input type="radio" name="wtp" value="Nothing – only if free"> Nothing — only if it's free</label>
+        <label class="pill"><input type="radio" name="wtp" value="Up to $200/yr"> Up to $200 / yr</label>
+        <label class="pill"><input type="radio" name="wtp" value="$200–$500/yr"> $200–$500 / yr</label>
+        <label class="pill"><input type="radio" name="wtp" value="$500–$1,000/yr"> $500–$1,000 / yr</label>
+        <label class="pill"><input type="radio" name="wtp" value="$1,000–$2,500/yr"> $1,000–$2,500 / yr</label>
+        <label class="pill"><input type="radio" name="wtp" value="$2,500+/yr"> $2,500+ / yr</label>
+        <label class="pill"><input type="radio" name="wtp" value="Would need institution to pay"> Would need institution to pay</label>
+      </div>
+      <div class="err">Please select a budget range.</div>
+    </div>
+
+    <div class="q" id="q-decision">
+      <div class="q-label"><span class="req">*</span> Who in your institution would make the decision to adopt a tool like this?</div>
+      <div class="pill-group">
+        <label class="pill"><input type="radio" name="decision" value="The PI / lab head alone"> The PI / lab head alone</label>
+        <label class="pill"><input type="radio" name="decision" value="Department or faculty decision"> Department or faculty decision</label>
+        <label class="pill"><input type="radio" name="decision" value="IT / administration"> IT / administration</label>
+        <label class="pill"><input type="radio" name="decision" value="We'd vote / discuss as a lab"> Lab vote / group discussion</label>
+        <label class="pill"><input type="radio" name="decision" value="Grant-funded decision"> Grant-funded — depends on the grant</label>
+        <label class="pill"><input type="radio" name="decision" value="Industry: procurement team"> Industry: procurement team</label>
+      </div>
+      <div class="err">Please select an option.</div>
+    </div>
+
+    <div class="q" id="q-pilot">
+      <div class="q-label"><span class="req">*</span> Would you be interested in a free 3-month pilot, in exchange for giving us detailed feedback?</div>
+      <div class="pill-group">
+        <label class="pill"><input type="radio" name="pilot" value="Yes, very interested"> Yes — very interested</label>
+        <label class="pill"><input type="radio" name="pilot" value="Maybe – depends on the effort required"> Maybe — depends on effort required</label>
+        <label class="pill"><input type="radio" name="pilot" value="Probably not"> Probably not</label>
+        <label class="pill"><input type="radio" name="pilot" value="No"> No</label>
+      </div>
+      <div class="err">Please select an option.</div>
+    </div>
+
+    <div class="nav">
+      <button class="btn btn-back" onclick="prevSection(4)">Back</button>
+      <button class="btn btn-next" onclick="nextSection(4)">Next</button>
+    </div>
+  </div>
+
+  <!-- ─ Section 5: Open Feedback ─ -->
+  <div class="section-card" id="sec-5">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(23,195,178,0.12);font-size:22px;display:flex;align-items:center;justify-content:center;">✍️</div>
+      <div>
+        <div class="section-num">Section 5 of 5</div>
+        <div class="section-title">Your Honest Thoughts</div>
+        <div class="section-sub">This section is optional but the most valuable. Don't hold back.</div>
+      </div>
+    </div>
+
+    <div class="q" id="q-missing">
+      <div class="q-label">What would LabMind absolutely need to have for you to use it? Any feature or capability we haven't mentioned?</div>
+      <textarea id="t-missing" placeholder="e.g. integration with our existing ELN, offline mode, specific data formats, GDPR compliance…"></textarea>
+    </div>
+
+    <div class="q" id="q-story">
+      <div class="q-label">Can you share a specific moment when knowledge loss hurt your lab? (Real stories help us build better.)</div>
+      <textarea id="t-story" placeholder="e.g. 'When our postdoc left, we lost 3 years of calibration data and had to redo 6 months of work…'"></textarea>
+    </div>
+
+    <div class="q" id="q-nps">
+      <div class="q-label">How likely are you to recommend LabMind to a colleague, based on what you've heard?</div>
+      <div class="scale-wrap">
+        <div class="scale-labels"><span>Not at all likely</span><span>Extremely likely</span></div>
+        <div class="scale-row" id="scale-nps">
+          <button class="scale-btn" onclick="setScale('nps',0)">0</button>
+          <button class="scale-btn" onclick="setScale('nps',1)">1</button>
+          <button class="scale-btn" onclick="setScale('nps',2)">2</button>
+          <button class="scale-btn" onclick="setScale('nps',3)">3</button>
+          <button class="scale-btn" onclick="setScale('nps',4)">4</button>
+          <button class="scale-btn" onclick="setScale('nps',5)">5</button>
+          <button class="scale-btn" onclick="setScale('nps',6)">6</button>
+          <button class="scale-btn" onclick="setScale('nps',7)">7</button>
+          <button class="scale-btn" onclick="setScale('nps',8)">8</button>
+          <button class="scale-btn" onclick="setScale('nps',9)">9</button>
+          <button class="scale-btn" onclick="setScale('nps',10)">10</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="q" id="q-contact">
+      <div class="q-label">Want us to follow up with you? Leave your email (completely optional).</div>
+      <input type="email" id="t-contact" placeholder="your@email.com"
+        style="width:100%;padding:12px 16px;border:1.5px solid var(--border);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--navy);transition:border-color 0.18s;"
+        onfocus="this.style.borderColor='var(--teal)'" onblur="this.style.borderColor='var(--border)'"/>
+      <div class="q-sub" style="margin-top:8px;">We'll only use this to invite you to a beta or a 15-min call. Never sold or shared.</div>
+    </div>
+
+    <div class="nav">
+      <button class="btn btn-back" onclick="prevSection(5)">Back</button>
+      <button class="btn btn-submit" onclick="submitSurvey()">Submit My Answers ✓</button>
+    </div>
+  </div>
+
+  <!-- ─ Thank You ─ -->
+  <div class="thankyou" id="thankyou">
+    <div class="ty-icon">🧬</div>
+    <div class="ty-title">Thank you so much.</div>
+    <div class="ty-sub">Your answers genuinely matter. Every response helps us decide whether to build this, and how to build it right for researchers like you.</div>
+
+    <div class="ty-next">
+      <h4>What happens next</h4>
+      <ul>
+        <li>We'll analyse all responses and publish a summary</li>
+        <li>If you left your email, we'll invite you to a beta pilot</li>
+        <li>Pilot participants shape every feature decision</li>
+      </ul>
+    </div>
+
+    <div class="copy-box">
+      <div class="copy-url" id="share-url">Share this survey with your colleagues ↗</div>
+      <button class="copy-btn" onclick="copyLink()">Copy Link</button>
+    </div>
+
+    <p style="font-size:13px;color:var(--muted);margin-top:24px;font-style:italic;">
+      "Every lab has a story worth keeping. Help us make sure it never gets lost."
+    </p>
+  </div>
+
+</div><!-- /card-wrap -->
+
+<script>
+// ── State ──────────────────────────────────────────────────────
+const scales = {};
+let currentSection = 1;
+const TOTAL = 5;
+
+// ── Dots ──────────────────────────────────────────────────────
+function renderDots(active) {
+  const container = document.getElementById('dots');
+  container.innerHTML = '';
+  for (let i = 1; i <= TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'sdot' + (i < active ? ' done' : '') + (i === active ? ' active' : '');
+    container.appendChild(d);
+  }
+}
+
+function updateProgress(sec) {
+  const pct = ((sec - 1) / TOTAL) * 100;
+  document.getElementById('fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = (sec - 1) + ' / ' + TOTAL;
+  renderDots(sec);
+}
+
+// ── Scale buttons ──────────────────────────────────────────────
+function setScale(name, val) {
+  scales[name] = val;
+  const row = document.getElementById('scale-' + name);
+  row.querySelectorAll('.scale-btn').forEach(b => {
+    b.classList.toggle('selected', parseInt(b.textContent) === val);
+  });
+}
+
+// ── Pill interactivity ─────────────────────────────────────────
+document.querySelectorAll('.pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    const input = pill.querySelector('input');
+    if (input.type === 'radio') {
+      const name = input.name;
+      document.querySelectorAll(`input[name="${name}"]`).forEach(r => r.closest('.pill').classList.remove('selected'));
+      pill.classList.add('selected');
+    } else {
+      pill.classList.toggle('selected', input.checked);
+    }
+    // Clear validation
+    pill.closest('.q')?.classList.remove('invalid');
+  });
+});
+
+// ── Validation ─────────────────────────────────────────────────
+function validateSection(sec) {
+  let ok = true;
+
+  if (sec === 1) {
+    ok = requireRadio('role', 'q-role') && ok;
+    ok = requireSelect('field', 'q-field') && ok;
+  }
+  if (sec === 2) {
+    ok = requireRadio('loss', 'q-loss') && ok;
+    ok = requireRadio('onboard', 'q-onboard') && ok;
+    ok = requireCheckbox('current', 'q-current') && ok;
+    ok = requireScale('frustration', 'q-frustration') && ok;
+  }
+  if (sec === 3) {
+    ok = requireScale('appeal', 'q-appeal') && ok;
+    ok = requireCheckbox('valuable', 'q-valuable') && ok;
+    ok = requireRadio('barrier', 'q-barrier') && ok;
+  }
+  if (sec === 4) {
+    ok = requireRadio('budget_exist', 'q-budget-exist') && ok;
+    ok = requireRadio('wtp', 'q-wtp') && ok;
+    ok = requireRadio('decision', 'q-decision') && ok;
+    ok = requireRadio('pilot', 'q-pilot') && ok;
+  }
+  return ok;
+}
+
+function requireRadio(name, qid) {
+  const checked = document.querySelector(`input[name="${name}"]:checked`);
+  document.getElementById(qid).classList.toggle('invalid', !checked);
+  return !!checked;
+}
+function requireSelect(id, qid) {
+  const el = document.getElementById(id);
+  const ok = el.value !== '';
+  document.getElementById(qid).classList.toggle('invalid', !ok);
+  return ok;
+}
+function requireCheckbox(name, qid) {
+  const checked = document.querySelectorAll(`input[name="${name}"]:checked`);
+  const ok = checked.length > 0;
+  document.getElementById(qid).classList.toggle('invalid', !ok);
+  return ok;
+}
+function requireScale(name, qid) {
+  const ok = scales[name] !== undefined;
+  document.getElementById(qid).classList.toggle('invalid', !ok);
+  return ok;
+}
+
+// ── Navigation ─────────────────────────────────────────────────
+function nextSection(from) {
+  if (!validateSection(from)) {
+    document.querySelector(`#sec-${from} .invalid`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  document.getElementById('sec-' + from).classList.remove('active');
+  currentSection = from + 1;
+  document.getElementById('sec-' + currentSection).classList.add('active');
+  updateProgress(currentSection);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function prevSection(from) {
+  document.getElementById('sec-' + from).classList.remove('active');
+  currentSection = from - 1;
+  document.getElementById('sec-' + currentSection).classList.add('active');
+  updateProgress(currentSection);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── Submit ─────────────────────────────────────────────────────
+async function submitSurvey() {
+  const btn = document.querySelector('.btn-submit');
+  btn.textContent = 'Sending…';
+  btn.disabled = true;
+
+  const data = {
+    role:             document.querySelector('input[name="role"]:checked')?.value || '',
+    field:            document.getElementById('field').value,
+    lab_size:         document.querySelector('input[name="labsize"]:checked')?.value || '',
+    knowledge_loss:   document.querySelector('input[name="loss"]:checked')?.value || '',
+    onboarding_time:  document.querySelector('input[name="onboard"]:checked')?.value || '',
+    current_methods:  [...document.querySelectorAll('input[name="current"]:checked')].map(e=>e.value).join(' | '),
+    frustration:      scales['frustration'] ?? '',
+    appeal:           scales['appeal'] ?? '',
+    valuable_features:[...document.querySelectorAll('input[name="valuable"]:checked')].map(e=>e.value).join(' | '),
+    biggest_concern:  document.querySelector('input[name="barrier"]:checked')?.value || '',
+    budget_exists:    document.querySelector('input[name="budget_exist"]:checked')?.value || '',
+    willingness_to_pay: document.querySelector('input[name="wtp"]:checked')?.value || '',
+    decision_maker:   document.querySelector('input[name="decision"]:checked')?.value || '',
+    pilot_interest:   document.querySelector('input[name="pilot"]:checked')?.value || '',
+    missing_features: document.getElementById('t-missing').value,
+    personal_story:   document.getElementById('t-story').value,
+    nps_score:        scales['nps'] ?? '',
+    contact_email:    document.getElementById('t-contact').value,
+  };
+
+  // ── Web3Forms submission ──────────────────────────────────────
+  // Replace YOUR_ACCESS_KEY_HERE with the key from web3forms.com
+  const WEB3FORMS_KEY = '7c48200b-6f41-4c38-97af-b9037ab3a8a6';
+
+  const subject = `LabMind Survey: ${data.role || 'Anonymous'} · ${data.field || 'Unknown field'}`;
+  const message = Object.entries(data)
+    .map(([k, v]) => `${k.replace(/_/g,' ').toUpperCase()}: ${v || '—'}`)
+    .join('\n');
+
+  try {
+    const res = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        access_key: WEB3FORMS_KEY,
+        subject,
+        message,
+        ...data   // also sends each field individually in the Web3Forms dashboard
+      })
+    });
+    const json = await res.json();
+    if (!json.success) throw new Error(json.message);
+  } catch (e) {
+    // Still show thank-you — don't block the user; log the error
+    console.error('Submission error:', e);
+  }
+
+  document.getElementById('sec-5').classList.remove('active');
+  document.getElementById('thankyou').classList.add('active');
+  document.getElementById('share-url').textContent = window.location.href;
+  updateProgress(6);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function copyLink() {
+  navigator.clipboard.writeText(window.location.href).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy Link', 2000);
+  });
+}
+
+// ── Checkbox max 3 for valuable features ─────────────────────
+document.querySelectorAll('input[name="valuable"]').forEach(cb => {
+  cb.addEventListener('change', () => {
+    const checked = document.querySelectorAll('input[name="valuable"]:checked');
+    if (checked.length > 3) { cb.checked = false; cb.closest('.pill').classList.remove('selected'); }
+  });
+});
+
+// ── Init ──────────────────────────────────────────────────────
+updateProgress(1);
+document.getElementById('share-url').textContent = window.location.href;
+</script>
+</body>
+</html>
